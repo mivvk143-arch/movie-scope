@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineScope 2026 — Movies & Pune Theaters</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060810;
+    --surface: #0d1120;
+    --card: #111827;
+    --border: #1e2840;
+    --accent: #e8c95d;
+    --accent2: #e8573b;
+    --text: #e8eaf0;
+    --muted: #6b7494;
+    --glow: rgba(232, 201, 93, 0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(232,201,93,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,201,93,0.3);
+    padding: 5px 16px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    letter-spacing: 2px;
+    line-height: 0.9;
+    background: linear-gradient(160deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 20px;
+    letter-spacing: 1px;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 40px;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .hero-stats .stat { text-align: center; }
+  .hero-stats .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .hero-stats .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 40px 40px;
+    animation: fadeUp 0.7s 0.4s ease both;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 500;
+  }
+
+  /* SECTION */
+  .section {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+  .section-month {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* MOVIE GRID */
+  .movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .movie-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .movie-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(232,201,93,0.4);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(232,201,93,0.1);
+  }
+  .movie-poster {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .movie-poster-bg {
+    width: 100%;
+    aspect-ratio: 2/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    font-family: 'Bebas Neue', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .movie-poster-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.85) 100%);
+  }
+  .movie-info {
+    padding: 16px;
+  }
+  .movie-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .badge-action { background: rgba(232,87,59,0.2); color: #e8573b; }
+  .badge-animation { background: rgba(96,165,250,0.2); color: #60a5fa; }
+  .badge-horror { background: rgba(167,139,250,0.2); color: #a78bfa; }
+  .badge-scifi { background: rgba(52,211,153,0.2); color: #34d399; }
+  .badge-comedy { background: rgba(251,191,36,0.2); color: #fbbf24; }
+  .badge-drama { background: rgba(249,168,212,0.2); color: #f9a8d4; }
+  .badge-superhero { background: rgba(232,201,93,0.2); color: #e8c95d; }
+  .badge-thriller { background: rgba(148,163,184,0.2); color: #94a3b8; }
+  .badge-fantasy { background: rgba(129,140,248,0.2); color: #818cf8; }
+  .movie-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .movie-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .movie-date { color: var(--accent); }
+  .movie-director { font-style: italic; color: var(--muted); font-family: 'Playfair Display', serif; font-size: 11px; }
+
+  /* HIDDEN SECTIONS */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* THEATERS */
+  .theater-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .theater-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .theater-card:hover {
+    border-color: rgba(232,201,93,0.4);
+    box-shadow: 0 0 30px rgba(232,201,93,0.05);
+  }
+  .theater-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .theater-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .theater-chain {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .theater-details { display: flex; flex-direction: column; gap: 10px; }
+  .theater-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+  .theater-icon {
+    width: 18px;
+    flex-shrink: 0;
+    color: var(--accent);
+    margin-top: 1px;
+  }
+  .theater-text { color: var(--muted); line-height: 1.5; }
+  .theater-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .amenity {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .amenity.premium {
+    border-color: rgba(232,201,93,0.3);
+    color: var(--accent);
+    background: rgba(232,201,93,0.05);
+  }
+
+  /* SEARCH + FILTER */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--muted); }
+  .filter-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .filter-select:focus { border-color: var(--accent); }
+  .filter-select option { background: var(--card); }
+
+  /* MONTH DIVIDER */
+  .month-divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 48px 0 24px;
+  }
+  .month-divider::before, .month-divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .month-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--muted);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  footer span { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px 30px; }
+    .hero-stats { gap: 24px; }
+    .section { padding: 0 20px 60px; }
+    .nav-tabs { padding: 0 20px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">✦ 2026 Cinema Guide</div>
+  <h1>CINESCOPE<br>2026</h1>
+  <p class="hero-sub">Every major release of the year · Theaters in Pune, India</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">40+</div>
+      <div class="stat-label">Movies</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">12</div>
+      <div class="stat-label">Months</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Pune Theaters</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('movies')">🎬 All Movies 2026</button>
+  <button class="tab-btn" onclick="switchTab('theaters')">🏛️ Pune Theaters</button>
+</div>
+
+<!-- MOVIES TAB -->
+<div id="tab-movies" class="tab-content active">
+  <div class="section">
+    <div class="controls">
+      <input class="search-box" type="text" id="movieSearch" placeholder="Search movies, directors, cast..." oninput="filterMovies()">
+      <select class="filter-select" id="genreFilter" onchange="filterMovies()">
+        <option value="">All Genres</option>
+        <option value="action">Action</option>
+        <option value="animation">Animation</option>
+        <option value="horror">Horror</option>
+        <option value="scifi">Sci-Fi</option>
+        <option value="comedy">Comedy</option>
+        <option value="drama">Drama</option>
+        <option value="superhero">Superhero</option>
+        <option value="fantasy">Fantasy</option>
+        <option value="thriller">Thriller</option>
+      </select>
+      <select class="filter-select" id="monthFilter" onchange="filterMovies()">
+        <option value="">All Months</option>
+        <option value="Jan">January</option>
+        <option value="Feb">February</option>
+        <option value="Mar">March</option>
+        <option value="Apr">April</option>
+        <option value="May">May</option>
+        <option value="Jun">June</option>
+        <option value="Jul">July</option>
+        <option value="Aug">August</option>
+        <option value="Sep">September</option>
+        <option value="Oct">October</option>
+        <option value="Nov">November</option>
+        <option value="Dec">December</option>
+      </select>
+    </div>
+    <div id="movies-container"></div>
+  </div>
+</div>
+
+<!-- THEATERS TAB -->
+<div id="tab-theaters" class="tab-content">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Pune Cinemas</div>
+      <div class="section-month">10 screens · all areas</div>
+    </div>
+    <div class="theater-grid" id="theaters-container"></div>
+  </div>
+</div>
+
+<footer>
+  <p>CineScope 2026 &nbsp;·&nbsp; Release dates are subject to change &nbsp;·&nbsp; Built for <span>Pune</span> cinephiles</p>
+</footer>
+
+<script>
+const MOVIES = [
+  // JANUARY
+  { title: "Bridget Jones: Mad About the Boy", date: "Feb 13", month: "Feb", genre: "comedy", director: "Michael Morris", cast: "Renée Zellweger, Leo Woodall", emoji: "💕", color: "#f9a8d4,#6b21a8" },
+  // MARCH
+  { title: "Scream 7", date: "Mar 27", month: "Mar", genre: "horror", director: "Nia DaCosta", cast: "Neve Campbell, Courteney Cox", emoji: "😱", color: "#7c3aed,#1e1b4b" },
+  { title: "Bride of Frankenstein", date: "Mar 13", month: "Mar", genre: "horror", director: "Maggie Gyllenhaal", cast: "Christian Bale, Jessie Buckley", emoji: "⚡", color: "#4b5563,#1f2937" },
+  // APRIL
+  { title: "The Super Mario Galaxy Movie", date: "Apr 1", month: "Apr", genre: "animation", director: "TBA", cast: "Animated Feature", emoji: "⭐", color: "#ef4444,#92400e" },
+  { title: "Avengers: Doomsday", date: "May 1", month: "May", genre: "superhero", director: "Russo Brothers", cast: "Robert Downey Jr., Tom Holland", emoji: "🛡️", color: "#1d4ed8,#7c3aed" },
+  // MAY
+  { title: "Mortal Kombat II", date: "May 22", month: "May", genre: "action", director: "TBA", cast: "Lewis Tan", emoji: "🥊", color: "#b91c1c,#1c1917" },
+  { title: "Deep Water", date: "May 8", month: "May", genre: "thriller", director: "TBA", cast: "TBA", emoji: "🌊", color: "#0c4a6e,#0f172a" },
+  // JUNE
+  { title: "Disclosure Day", date: "Jun 12", month: "Jun", genre: "scifi", director: "Steven Spielberg", cast: "Emily Blunt, Josh O'Connor, Colin Firth", emoji: "🛸", color: "#065f46,#022c22" },
+  { title: "Toy Story 5", date: "Jun 19", month: "Jun", genre: "animation", director: "Andrew Stanton", cast: "Tom Hanks, Tim Allen", emoji: "🤠", color: "#1d4ed8,#92400e" },
+  { title: "Masters of the Universe", date: "Jun 5", month: "Jun", genre: "action", director: "Travis Knight", cast: "Nicholas Galitzine, Idris Elba", emoji: "⚔️", color: "#92400e,#7c3aed" },
+  { title: "Scary Movie 6", date: "Jun 5", month: "Jun", genre: "comedy", director: "Michael Tiddes", cast: "Marlon Wayans, Shawn Wayans", emoji: "😂", color: "#92400e,#78350f" },
+  { title: "Supergirl: Woman of Tomorrow", date: "Jun 26", month: "Jun", genre: "superhero", director: "Craig Gillespie", cast: "Milly Alcock, Jason Momoa", emoji: "🦸‍♀️", color: "#1e40af,#dc2626" },
+  // JULY
+  { title: "The Odyssey", date: "Jul 17", month: "Jul", genre: "drama", director: "Christopher Nolan", cast: "Matt Damon, Tom Holland, Zendaya", emoji: "🌊", color: "#1e3a5f,#0f2942" },
+  { title: "Spider-Man: Brand New Day", date: "Jul 31", month: "Jul", genre: "superhero", director: "Destin Daniel Cretton", cast: "Tom Holland, Zendaya", emoji: "🕷️", color: "#dc2626,#1e40af" },
+  { title: "Moana (Live-Action)", date: "Jul 10", month: "Jul", genre: "fantasy", director: "Thomas Kail", cast: "Live-action Remake", emoji: "🌺", color: "#0891b2,#b45309" },
+  { title: "Evil Dead Burn", date: "Jul 24", month: "Jul", genre: "horror", director: "Sébastien Vaniček", cast: "Hunter Doohan, Luciane Buchanan", emoji: "🔥", color: "#7f1d1d,#1c1917" },
+  { title: "The Werewolf", date: "Jul 3", month: "Jul", genre: "horror", director: "Robert Eggers", cast: "Aaron Taylor-Johnson, Lily-Rose Depp", emoji: "🐺", color: "#374151,#111827" },
+  // AUGUST
+  { title: "Minions & Monsters", date: "Aug 7", month: "Aug", genre: "animation", director: "TBA", cast: "Animated Feature", emoji: "💛", color: "#ca8a04,#78350f" },
+  { title: "Coyote vs. Acme", date: "Aug 21", month: "Aug", genre: "comedy", director: "Dave Green", cast: "John Cena, Will Forte", emoji: "🎯", color: "#92400e,#451a03" },
+  // SEPTEMBER
+  { title: "Resident Evil", date: "Sep 11", month: "Sep", genre: "action", director: "TBA", cast: "TBA", emoji: "🧟", color: "#991b1b,#1c1917" },
+  { title: "Practical Magic 2", date: "Sep 25", month: "Sep", genre: "fantasy", director: "TBA", cast: "Sandra Bullock, Nicole Kidman", emoji: "🔮", color: "#4c1d95,#2e1065" },
+  // OCTOBER
+  { title: "Street Fighter", date: "Oct 2", month: "Oct", genre: "action", director: "Kitao Sakurai", cast: "TBA", emoji: "👊", color: "#b45309,#7c2d12" },
+  { title: "Verity", date: "Oct 9", month: "Oct", genre: "thriller", director: "TBA", cast: "TBA", emoji: "🕯️", color: "#374151,#1f2937" },
+  { title: "Wildwood", date: "Oct 16", month: "Oct", genre: "fantasy", director: "TBA", cast: "TBA", emoji: "🌲", color: "#166534,#052e16" },
+  // NOVEMBER
+  { title: "The Hunger Games: Sunrise on the Reaping", date: "Nov 20", month: "Nov", genre: "action", director: "Francis Lawrence", cast: "TBA", emoji: "🏹", color: "#92400e,#7c3aed" },
+  { title: "Godzilla Minus Zero", date: "Nov 6", month: "Nov", genre: "scifi", director: "Takashi Yamazaki", cast: "TBA", emoji: "🦕", color: "#134e4a,#022c22" },
+  { title: "The Cat in the Hat", date: "Nov 6", month: "Nov", genre: "animation", director: "Erica Rivinoja", cast: "Bill Hader, Quinta Brunson", emoji: "🎩", color: "#dc2626,#1e40af" },
+  // DECEMBER
+  { title: "Avengers: Secret Wars", date: "Dec 25", month: "Dec", genre: "superhero", director: "TBA", cast: "Full MCU Ensemble", emoji: "✨", color: "#7c3aed,#1d4ed8" },
+  { title: "Narnia", date: "Dec 18", month: "Dec", genre: "fantasy", director: "Greta Gerwig", cast: "TBA", emoji: "🦁", color: "#92400e,#431407" },
+  { title: "Dune: Part Three", date: "Dec 18", month: "Dec", genre: "scifi", director: "Denis Villeneuve", cast: "Timothée Chalamet, Zendaya", emoji: "🏜️", color: "#b45309,#78350f" },
+  { title: "Jumanji 3", date: "Dec 11", month: "Dec", genre: "action", director: "TBA", cast: "Dwayne Johnson, Kevin Hart", emoji: "🎲", color: "#166534,#14532d" },
+  { title: "The Angry Birds Movie 3", date: "Dec 25", month: "Dec", genre: "animation", director: "TBA", cast: "Animated Feature", emoji: "🐦", color: "#dc2626,#fed7aa" },
+  // BOLLYWOOD
+  { title: "Singham Returns 2", date: "Jan 26", month: "Jan", genre: "action", director: "Rohit Shetty", cast: "Ajay Devgn, Deepika Padukone", emoji: "🚓", color: "#b91c1c,#78350f" },
+  { title: "War 2", date: "Jan 25", month: "Jan", genre: "action", director: "Ayan Mukerji", cast: "Hrithik Roshan, Jr. NTR", emoji: "💥", color: "#1d4ed8,#7f1d1d" },
+  { title: "Brahmastra Part 2: Dev", date: "Apr 10", month: "Apr", genre: "fantasy", director: "Ayan Mukerji", cast: "Ranbir Kapoor, Alia Bhatt", emoji: "🌟", color: "#b45309,#7c3aed" },
+  { title: "Pushpa 3", date: "Apr 24", month: "Apr", genre: "action", director: "Sukumar", cast: "Allu Arjun, Rashmika Mandanna", emoji: "🌿", color: "#166534,#78350f" },
+  { title: "KGF: Chapter 3", date: "Jun 20", month: "Jun", genre: "action", director: "Prashanth Neel", cast: "Yash, Sanjay Dutt", emoji: "👑", color: "#92400e,#1c1917" },
+  { title: "Kalki 2898 AD – Part 2", date: "Aug 15", month: "Aug", genre: "scifi", director: "Nag Ashwin", cast: "Prabhas, Deepika Padukone", emoji: "⚡", color: "#7c3aed,#4c1d95" },
+  { title: "Don 3", date: "Nov 5", month: "Nov", genre: "thriller", director: "Farhan Akhtar", cast: "Ranveer Singh, Kiara Advani", emoji: "🕴️", color: "#0f172a,#1e40af" },
+];
+
+const THEATERS = [
+  {
+    name: "PVR Cinemas",
+    chain: "PVR INOX Group",
+    location: "SGS Mall, Pune Camp",
+    address: "Moledina Road, Camp, Pune 411001",
+    phone: "+91 956 999 6699",
+    screens: "8 Screens · IMAX · 4DX · Gold Class",
+    hours: "First show ~9:00 AM · Last show ~11:30 PM",
+    amenities: ["IMAX", "4DX", "GOLD CLASS", "DOLBY ATMOS", "PARKING", "FOOD COURT"],
+    maps: "https://maps.google.com/?q=PVR+SGS+Mall+Pune"
+  },
+  {
+    name: "INOX Bund Garden",
+    chain: "PVR INOX Group",
+    location: "Bund Garden Road, Pune",
+    address: "East Street, Pune 411001",
+    phone: "+91 956 999 6699",
+    screens: "6 Screens · INSIGNIA · Dolby Atmos",
+    hours: "First show ~10:00 AM · Last show ~11:30 PM",
+    amenities: ["INSIGNIA", "DOLBY ATMOS", "PARKING", "CAFÉ"],
+    maps: "https://maps.google.com/?q=INOX+Bund+Garden+Pune"
+  },
+  {
+    name: "Cinepolis Seasons Mall",
+    chain: "Cinepolis India",
+    location: "Seasons Mall, Magarpatta City",
+    address: "Magarpatta Road, Hadapsar, Pune 411028",
+    phone: "+91 22 3340 0666",
+    screens: "10 Screens · VIP · 3D",
+    hours: "First show ~9:30 AM · Last show ~11:30 PM",
+    amenities: ["VIP LOUNGE", "3D", "DOLBY", "FOOD COURT", "PARKING", "WHEELCHAIR ACCESS"],
+    maps: "https://maps.google.com/?q=Cinepolis+Seasons+Mall+Pune"
+  },
+  {
+    name: "PVR Phoenix Marketcity",
+    chain: "PVR INOX Group",
+    location: "Phoenix Marketcity, Nagar Road",
+    address: "Nagar Road, Viman Nagar, Pune 411014",
+    phone: "+91 956 999 6699",
+    screens: "9 Screens · IMAX · Luxe",
+    hours: "First show ~9:00 AM · Last show ~12:00 AM",
+    amenities: ["IMAX", "LUXE", "DOLBY ATMOS", "PREMIUM DINING", "PARKING"],
+    maps: "https://maps.google.com/?q=PVR+Phoenix+Marketcity+Pune"
+  },
+  {
+    name: "INOX Westend Mall",
+    chain: "PVR INOX Group",
+    location: "Westend Mall, Aundh",
+    address: "Westend Mall, Aundh, Pune 411007",
+    phone: "+91 956 999 6699",
+    screens: "6 Screens · Dolby",
+    hours: "First show ~10:30 AM · Last show ~11:00 PM",
+    amenities: ["DOLBY", "3D", "CAFÉ", "PARKING"],
+    maps: "https://maps.google.com/?q=INOX+Westend+Mall+Pune"
+  },
+  {
+    name: "Cinepolis Kothrud",
+    chain: "Cinepolis India",
+    location: "City Point, Kothrud",
+    address: "Karve Road, Kothrud, Pune 411038",
+    phone: "+91 22 3340 0666",
+    screens: "6 Screens · 3D",
+    hours: "First show ~10:00 AM · Last show ~11:30 PM",
+    amenities: ["3D", "DOLBY", "PARKING", "FOOD KIOSKS"],
+    maps: "https://maps.google.com/?q=Cinepolis+Kothrud+Pune"
+  },
+  {
+    name: "E-Square Multiplex",
+    chain: "E-Square",
+    location: "University Road, Shivajinagar",
+    address: "Savitribai Phule Pune University Rd, Ganeshkhind, Pune 411007",
+    phone: "+91 20 2565 6565",
+    screens: "8 Screens · 3D · IMAX",
+    hours: "First show ~10:00 AM · Last show ~11:30 PM",
+    amenities: ["IMAX", "3D", "BOWLING ALLEY", "FOOD COURT", "PARKING", "ARCADE"],
+    maps: "https://maps.google.com/?q=E-Square+Multiplex+Pune"
+  },
+  {
+    name: "Citypride Multiplex",
+    chain: "Citypride",
+    location: "FC Road, Shivajinagar",
+    address: "Fergusson College Road, Shivajinagar, Pune 411004",
+    phone: "+91 20 2553 3333",
+    screens: "5 Screens",
+    hours: "First show ~10:00 AM · Last show ~11:00 PM",
+    amenities: ["3D", "SNACK BAR", "PARKING"],
+    maps: "https://maps.google.com/?q=Citypride+Shivajinagar+Pune"
+  },
+  {
+    name: "PVR EDM Mall",
+    chain: "PVR INOX Group",
+    location: "EDM Mall, Kharadi",
+    address: "Kharadi Road, Kharadi, Pune 411014",
+    phone: "+91 956 999 6699",
+    screens: "8 Screens · Laser",
+    hours: "First show ~10:00 AM · Last show ~11:30 PM",
+    amenities: ["LASER PROJECTION", "DOLBY", "PARKING", "DINING"],
+    maps: "https://maps.google.com/?q=PVR+EDM+Mall+Kharadi+Pune"
+  },
+  {
+    name: "Cinepolis Pune Central",
+    chain: "Cinepolis India",
+    location: "Pune Central Mall, Bund Garden",
+    address: "Bund Garden Road, Pune 411001",
+    phone: "+91 22 3340 0666",
+    screens: "7 Screens · VIP",
+    hours: "First show ~10:00 AM · Last show ~11:30 PM",
+    amenities: ["VIP", "3D", "DOLBY SURROUND", "CAFÉ", "PARKING"],
+    maps: "https://maps.google.com/?q=Cinepolis+Pune+Central"
+  }
+];
+
+// GROUP BY MONTH ORDER
+const MONTH_ORDER = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_NAMES = {
+  Jan: "January", Feb: "February", Mar: "March", Apr: "April",
+  May: "May", Jun: "June", Jul: "July", Aug: "August",
+  Sep: "September", Oct: "October", Nov: "November", Dec: "December"
+};
+
+function getBadgeClass(genre) {
+  const map = { action:'badge-action', animation:'badge-animation', horror:'badge-horror',
+    scifi:'badge-scifi', comedy:'badge-comedy', drama:'badge-drama',
+    superhero:'badge-superhero', fantasy:'badge-fantasy', thriller:'badge-thriller' };
+  return map[genre] || 'badge-action';
+}
+
+function renderMovies(movies) {
+  const container = document.getElementById('movies-container');
+  if (!movies.length) {
+    container.innerHTML = `<div style="text-align:center;padding:60px;color:var(--muted);font-size:14px;letter-spacing:2px;">NO MOVIES FOUND</div>`;
+    return;
+  }
+
+  // group by month
+  const grouped = {};
+  for (const m of movies) {
+    if (!grouped[m.month]) grouped[m.month] = [];
+    grouped[m.month].push(m);
+  }
+
+  let html = '';
+  for (const mon of MONTH_ORDER) {
+    if (!grouped[mon]) continue;
+    html += `<div class="month-divider"><span class="month-label">${MONTH_NAMES[mon]}</span></div>`;
+    html += `<div class="movies-grid">`;
+    for (const [i, m] of grouped[mon].entries()) {
+      const colors = m.color.split(',');
+      html += `
+        <div class="movie-card" style="animation-delay:${i * 0.05}s">
+          <div class="movie-poster-bg" style="background:linear-gradient(135deg, ${colors[0]}, ${colors[1]})">
+            <span style="position:relative;z-index:1;font-size:64px">${m.emoji}</span>
+          </div>
+          <div class="movie-info">
+            <span class="movie-badge ${getBadgeClass(m.genre)}">${m.genre}</span>
+            <div class="movie-title">${m.title}</div>
+            <div class="movie-director">${m.director}</div>
+            <div class="movie-meta">
+              <span class="movie-date">📅 ${m.date}</span>
+              <span>${m.cast}</span>
+            </div>
+          </div>
+        </div>`;
+    }
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function filterMovies() {
+  const q = document.getElementById('movieSearch').value.toLowerCase();
+  const genre = document.getElementById('genreFilter').value;
+  const month = document.getElementById('monthFilter').value;
+  const filtered = MOVIES.filter(m =>
+    (!q || m.title.toLowerCase().includes(q) || m.director.toLowerCase().includes(q) || m.cast.toLowerCase().includes(q)) &&
+    (!genre || m.genre === genre) &&
+    (!month || m.month === month)
+  );
+  renderMovies(filtered);
+}
+
+function renderTheaters() {
+  const container = document.getElementById('theaters-container');
+  let html = '';
+  for (const [i, t] of THEATERS.entries()) {
+    html += `
+      <div class="theater-card" style="animation-delay:${i * 0.07}s">
+        <div class="theater-name">${t.name}</div>
+        <div class="theater-chain">${t.chain}</div>
+        <div class="theater-details">
+          <div class="theater-row">
+            <svg class="theater-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="theater-text">${t.address}</span>
+          </div>
+          <div class="theater-row">
+            <svg class="theater-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span class="theater-text">${t.screens}</span>
+          </div>
+          <div class="theater-row">
+            <svg class="theater-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="theater-text">${t.hours}</span>
+          </div>
+          <div class="theater-row">
+            <svg class="theater-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.95 14.1a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.87 3.5h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 10.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 17.92z"/></svg>
+            <span class="theater-text">${t.phone}</span>
+          </div>
+        </div>
+        <div class="theater-amenities">
+          ${t.amenities.map(a => `<span class="amenity ${['IMAX','4DX','GOLD CLASS','INSIGNIA','VIP LOUNGE','VIP','LASER PROJECTION','LUXE'].includes(a) ? 'premium' : ''}">${a}</span>`).join('')}
+        </div>
+        <div style="margin-top:16px">
+          <a href="${t.maps}" target="_blank" style="font-size:12px;letter-spacing:1px;color:var(--accent);text-decoration:none;text-transform:uppercase;border-bottom:1px solid rgba(232,201,93,0.3);padding-bottom:2px;">View on Maps →</a>
+        </div>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// INIT
+renderMovies(MOVIES);
+renderTheaters();
+</script>
+</body>
+</html>
